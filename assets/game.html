@@ -135,8 +135,92 @@ canvas{width:100%;height:100%;display:block}
   let buildingSequence = 0;
   let airPatternIndex = 0;
   let best = Number(localStorage.getItem(bestKey) || 0);
+  let audioContext = null;
+  let masterGain = null;
+  let musicTimer = null;
+  let musicStep = 0;
+  let musicGeneration = 0;
+  const musicNotes = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880, 698.46];
+  const screenMusicNotes = [392, 329.63, 261.63, 293.66, 349.23, 293.66, 261.63, 329.63];
   const player = { x: 110, y: 250, targetX: 110, targetY: 250, radius: 28, tilt: 0 };
   bestLabel.textContent = String(best).padStart(3, '0');
+
+  function getAudioContext() {
+    if (!audioContext) {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return null;
+      audioContext = new AudioContextClass();
+      masterGain = audioContext.createGain();
+      masterGain.gain.value = .55;
+      masterGain.connect(audioContext.destination);
+    }
+    return audioContext;
+  }
+
+  function playTone(frequency, startTime, duration, volume, type = 'sine') {
+    const audio = getAudioContext();
+    if (!audio) return null;
+    const oscillator = audio.createOscillator();
+    const gain = audio.createGain();
+    oscillator.type = type;
+    oscillator.frequency.setValueAtTime(frequency, startTime);
+    gain.gain.setValueAtTime(.0001, startTime);
+    gain.gain.exponentialRampToValueAtTime(volume, startTime + .025);
+    gain.gain.exponentialRampToValueAtTime(.0001, startTime + duration);
+    oscillator.connect(gain);
+    gain.connect(masterGain);
+    oscillator.start(startTime);
+    oscillator.stop(startTime + duration + .02);
+    return oscillator;
+  }
+
+  function playStateSound() {
+    const audio = getAudioContext();
+    if (!audio) return;
+    playTone(370, audio.currentTime, .22, .28, 'square');
+    playTone(185, audio.currentTime + .16, .3, .26, 'square');
+  }
+
+  function playBubblePop() {
+    const audio = getAudioContext();
+    if (!audio) return;
+    const oscillator = playTone(680, audio.currentTime, .14, .12, 'triangle');
+    if (oscillator) oscillator.frequency.exponentialRampToValueAtTime(190, audio.currentTime + .13);
+  }
+
+  function stopMusic() {
+    musicGeneration += 1;
+    if (musicTimer !== null) {
+      window.clearInterval(musicTimer);
+      musicTimer = null;
+    }
+  }
+
+  function startMusic(track = 'game') {
+    const audio = getAudioContext();
+    if (!audio) return;
+    stopMusic();
+    musicStep = 0;
+    const generation = musicGeneration;
+    const isScreenTrack = track === 'screen';
+    const notes = isScreenTrack ? screenMusicNotes : musicNotes;
+    const interval = isScreenTrack ? 680 : 420;
+    const playNextNote = () => {
+      const note = notes[musicStep % notes.length];
+      const startTime = audio.currentTime;
+      playTone(note, startTime, isScreenTrack ? .56 : .34, isScreenTrack ? .08 : .035, isScreenTrack ? 'triangle' : 'sine');
+      if (musicStep % 4 === 0) playTone(note / 2, startTime, isScreenTrack ? .82 : .5, isScreenTrack ? .04 : .025, isScreenTrack ? 'sine' : 'triangle');
+      musicStep += 1;
+    };
+    const beginPlayback = () => {
+      if (generation !== musicGeneration) return;
+      if (isScreenTrack ? state !== 'ready' && state !== 'over' : state !== 'playing') return;
+      playNextNote();
+      musicTimer = window.setInterval(playNextNote, interval);
+    };
+    if (audio.state === 'running') beginPlayback();
+    else audio.resume().then(beginPlayback).catch(() => {});
+  }
 
   function resize() {
     const rect = stage.getBoundingClientRect();
@@ -555,6 +639,8 @@ canvas{width:100%;height:100%;display:block}
     nextAirType = initialAirTypes[initialAirIndex % initialAirTypes.length];
     firstAirObstaclePending = false;
     state = 'playing';
+    playStateSound();
+    startMusic('game');
     overlay.classList.add('hidden');
     modePicker.hidden = true;
     outfitPicker.hidden = true;
@@ -569,6 +655,7 @@ canvas{width:100%;height:100%;display:block}
 
   function pauseGame() {
     if (state === 'playing') {
+      stopMusic();
       state = 'paused';
       statusLabel.textContent = '暂停中';
       titleLabel.textContent = '稍作休息？';
@@ -581,6 +668,7 @@ canvas{width:100%;height:100%;display:block}
       draw();
     } else if (state === 'paused') {
       state = 'playing';
+      startMusic('game');
       overlay.classList.add('hidden');
       modePicker.hidden = true;
       outfitPicker.hidden = true;
@@ -592,7 +680,10 @@ canvas{width:100%;height:100%;display:block}
   }
 
   function endGame() {
+    stopMusic();
+    playStateSound();
     state = 'over';
+    startMusic('screen');
     pointerDown = false;
     statusLabel.textContent = '本次巡逻结束';
     pauseButton.hidden = true;
@@ -682,6 +773,7 @@ canvas{width:100%;height:100%;display:block}
     bubbles = bubbles.filter(bubble => bubble.x + bubble.radius > -10);
     bubbles = bubbles.filter(bubble => {
       if (Math.hypot(player.x - bubble.x, player.y - bubble.y) >= player.radius + bubble.radius) return true;
+      playBubblePop();
       shields += 1;
       shieldLabel.textContent = `泡泡 ${shields}`;
       return false;
@@ -713,6 +805,7 @@ canvas{width:100%;height:100%;display:block}
     }
     if (hitList) {
       if (shields > 0) {
+        playBubblePop();
         shields -= 1;
         hitList.splice(hitIndex, 1);
         shieldLabel.textContent = `泡泡 ${shields}`;
@@ -764,6 +857,7 @@ canvas{width:100%;height:100%;display:block}
     button.addEventListener('click', () => {
       worldMode = button.dataset.mode;
       modePicker.querySelectorAll('[data-mode]').forEach(option => option.setAttribute('aria-pressed', String(option === button)));
+      if (state === 'ready' || state === 'over') startMusic('screen');
       draw();
     });
   });
@@ -771,6 +865,7 @@ canvas{width:100%;height:100%;display:block}
     button.addEventListener('click', () => {
       outfit = button.dataset.outfit;
       outfitPicker.querySelectorAll('[data-outfit]').forEach(option => option.setAttribute('aria-pressed', String(option === button)));
+      if (state === 'ready' || state === 'over') startMusic('screen');
       draw();
     });
   });
@@ -787,6 +882,7 @@ canvas{width:100%;height:100%;display:block}
   window.addEventListener('blur', () => { keys.clear(); pointerDown = false; });
   new ResizeObserver(resize).observe(stage);
   resize();
+  startMusic('screen');
 })();
 </script>
 </body>
