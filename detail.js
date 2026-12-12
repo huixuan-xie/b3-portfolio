@@ -150,7 +150,7 @@
     if (work.model) {
       return `<div class="detail-preview">
         <img src="assets/guide-frames/frame-00.png" alt="3D 角色正面视角">
-        <div><img src="${work.cover}" alt="${work.title} 封面"><p>网页展示：12 个预渲染视角 · 首页可用滑杆 / 按钮 / 方向键切换。当前文件无骨骼与动画。</p></div>
+        <div><p>网页展示：12 个预渲染视角 · 首页可用滑杆 / 按钮 / 方向键切换。当前文件无骨骼与动画。</p></div>
       </div>`;
     }
     return `<div class="detail-preview"><img src="${work.cover}" alt="${work.title} 作品成品"><div><p>${work.lede}</p><p>封面截图来自真实作品页面；点击上方按钮可在线体验或进入游戏区。</p></div></div>`;
@@ -161,13 +161,30 @@
     return `<a class="btn ${action.primary ? 'btn-primary' : 'btn-ghost'} btn-sm" href="${action.href}"${attrs}>${action.label}</a>`;
   }).join('');
 
-  const steps = [
-    ['01', '用户调研 User Research', work.research.body],
-    ['02', '创意构思 Ideation', work.ideation.body],
-    ['03', '交互逻辑 Interaction Design', work.interaction.body],
-    ['04', '制作实现 Development', work.development.body],
-    ['05', '测试与优化 Testing', work.testing.body]
-  ];
+  const limitedPages = key === 'avatar' || key === 'resume';
+  const gamePage = key === 'game';
+
+  let remainingModules = '';
+  if (limitedPages) {
+    remainingModules = '';
+  } else if (gamePage) {
+    remainingModules = `
+      ${moduleHtml('04', '前期构思', 'Ideation', `<p>${work.ideation.body}</p>${work.ideation.sketch || ''}`)}
+      <section class="detail-module detail-summary">
+        <div class="module-head"><span class="module-num">05</span><h2>作品总结 <small>200 WORDS</small></h2></div>
+        <p>${work.summary}</p>
+      </section>`;
+  } else {
+    remainingModules = `
+      ${moduleHtml('04', '前期构思', 'Ideation', `<p>${work.ideation.body}</p>${work.ideation.sketch || ''}`)}
+      ${moduleHtml('05', '交互逻辑', 'Interaction Design', `<p>${work.interaction.body}</p>${work.interaction.flow || ''}`)}
+      ${moduleHtml('06', '制作实现', 'Development', `<p>${work.development.body}</p><ul>${work.development.list.map((item) => `<li>${item}</li>`).join('')}</ul>`)}
+      ${moduleHtml('07', '测试与优化', 'Testing', `<p>${work.testing.body}</p><ul>${work.testing.list.map((item) => `<li>${item}</li>`).join('')}</ul>`)}
+      <section class="detail-module detail-summary">
+        <div class="module-head"><span class="module-num">09</span><h2>作品总结 <small>200 WORDS</small></h2></div>
+        <p>${work.summary}</p>
+      </section>`;
+  }
 
   const html = `
     <section class="detail-header">
@@ -183,18 +200,7 @@
       ${moduleHtml('01', '作品成品', 'Final Work', previewHtml())}
       ${moduleHtml('02', '作品简介', 'Overview', `<p>${work.intro.body}</p>`)}
       ${moduleHtml('03', '用户调研', 'User Research', `<p>${work.research.body}</p>`)}
-      ${moduleHtml('04', '前期构思', 'Ideation', `<p>${work.ideation.body}</p>${work.ideation.sketch || ''}`)}
-      ${moduleHtml('05', '交互逻辑', 'Interaction Design', `<p>${work.interaction.body}</p>${work.interaction.flow || ''}`)}
-      ${moduleHtml('06', '制作实现', 'Development', `<p>${work.development.body}</p><ul>${work.development.list.map((item) => `<li>${item}</li>`).join('')}</ul>`)}
-      ${moduleHtml('07', '测试与优化', 'Testing', `<p>${work.testing.body}</p><ul>${work.testing.list.map((item) => `<li>${item}</li>`).join('')}</ul>`)}
-      <section class="detail-module">
-        <div class="module-head"><span class="module-num">08</span><h2>统一设计过程 <small>DESIGN PROCESS / 5 STEPS</small></h2></div>
-        <div class="detail-5step">${steps.map(([num, title, body]) => `<article class="step-card"><span>${num}</span><b>${title}</b><p>${body}</p></article>`).join('')}</div>
-      </section>
-      <section class="detail-module detail-summary">
-        <div class="module-head"><span class="module-num">09</span><h2>作品总结 <small>200 WORDS</small></h2></div>
-        <p>${work.summary}</p>
-      </section>
+      ${remainingModules}
     </main>`;
 
   const root = $('#detailRoot');
