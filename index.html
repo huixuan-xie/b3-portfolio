@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="day">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="灵感游乐场 IDEA PLAYGROUND — 解慧萱的 B3 互动作品集：交互式简历、24 个浏览器互动实验与 3D 虚拟角色。">
+  <title>灵感游乐场 IDEA PLAYGROUND｜B3 在线作品集</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="snow-layer" id="snowLayer" aria-hidden="true"></div>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <div class="scroll-progress" aria-hidden="true"><span id="progressBar"></span></div>
+
+  <header class="site-header" id="siteHeader">
+    <div class="header-inner">
+      <a class="brand" href="#top" aria-label="返回首页">
+        <span class="brand-mark">解</span>
+        <span class="brand-text">
+          <strong>灵感游乐场</strong>
+          <small>IDEA PLAYGROUND · B3</small>
+        </span>
+      </a>
+      <nav class="nav" aria-label="主导航">
+        <a href="#top" class="nav-link active">首页</a>
+        <a href="#about" class="nav-link">关于我</a>
+        <a href="#works" class="nav-link">作品</a>
+        <a href="#playground" class="nav-link">玩游戏</a>
+        <a href="#process" class="nav-link">过程</a>
+        <a href="#contact" class="nav-link">联系</a>
+      </nav>
+      <div class="header-actions">
+        <button class="icon-btn theme-toggle" id="themeToggle" type="button" aria-label="切换昼夜主题" aria-pressed="false">
+          <span class="theme-icon" aria-hidden="true">☾</span>
+        </button>
+        <a class="header-cta" href="#works">看作品 <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- HOME / GAME-LAUNCH STYLE -->
+    <section class="launch" id="top" aria-labelledby="launchTitle">
+      <div class="launch-grid" aria-hidden="true"></div>
+      <div class="launch-glow launch-glow-a" aria-hidden="true"></div>
+      <div class="launch-glow launch-glow-b" aria-hidden="true"></div>
+
+      <div class="launch-inner">
+        <div class="launch-head reveal">
+          <div class="eyebrow"><span class="eyebrow-dot"></span> IDEA PLAYGROUND · B3 PORTFOLIO / 2026</div>
+          <div class="launch-brand">灵感游乐场 <span>IDEA PLAYGROUND</span></div>
+          <h1 id="launchTitle" class="launch-title">有趣研究所 <span>THE PLAY LAB</span></h1>
+          <p class="launch-tagline">一个由数据、代码与好奇心搭起来的互动游乐场。<br>我是解慧萱，这里收着三件可以亲手体验的作品。</p>
+        </div>
+
+        <div class="launch-center reveal">
+          <div class="guide-stage">
+            <img id="guideFrame" class="guide-frame" src="assets/guide-frames/frame-00.png" alt="3D 引导角色正面视角，可切换 12 个角度" tabindex="0">
+            <div class="guide-label"><span class="guide-dot"></span> 3D GUIDE · 滑杆 / 按钮 / 方向键切换视角</div>
+            <div class="guide-controls" role="group" aria-label="3D 引导员视角控制">
+              <button type="button" data-guide-orbit="left" aria-label="向左转">←</button>
+              <button type="button" data-guide-orbit="right" aria-label="向右转">→</button>
+              <button type="button" data-guide-orbit="up" aria-label="放大">↑</button>
+              <button type="button" data-guide-orbit="down" aria-label="缩小">↓</button>
+              <button type="button" data-guide-zoom="in" aria-label="放大">＋</button>
+              <button type="button" data-guide-zoom="out" aria-label="缩小">−</button>
+              <button type="button" data-guide-reset aria-label="重置视角">↺</button>
+            </div>
+            <a class="start-btn" href="#works">开始探索 <b>START</b> <span aria-hidden="true">↓</span></a>
+          </div>
+          <div class="guide-slider-row reveal" role="group" aria-label="拖动切换 3D 引导员视角">
+            <span>旋转视角</span>
+            <input id="guideSpinSlider" type="range" min="0" max="330" step="30" value="0" aria-label="拖动切换 3D 引导员视角">
+            <output id="guideSpinValue" class="mono">0°</output>
+          </div>
+        </div>
+
+        <div class="launch-entries reveal" role="group" aria-label="三个主要入口">
+          <a class="entry-card" href="#about">
+            <span class="entry-num mono">01 / ABOUT</span>
+            <strong>关于我</strong>
+            <small>数据 × 财务 × 市场 × 文化</small>
+            <i aria-hidden="true">↗</i>
+          </a>
+          <a class="entry-card" href="#works">
+            <span class="entry-num mono">02 / WORKS</span>
+            <strong>作品展示</strong>
+            <small>简历 / 小游戏 / 3D 角色</small>
+            <i aria-hidden="true">↗</i>
+          </a>
+          <a class="entry-card" href="#playground">
+            <span class="entry-num mono">03 / PLAYGROUND</span>
+            <strong>互动游戏</strong>
+            <small>现在就进入云端巡逻</small>
+            <i aria-hidden="true">↗</i>
+          </a>
+        </div>
+      </div>
+
+      <div class="launch-ticker" aria-hidden="true">
+        <div class="ticker-track">
+          <span>DATA / STORY / CODE / CULTURE / PLAY / DATA / STORY / CODE / CULTURE / PLAY /&nbsp;</span>
+          <span>DATA / STORY / CODE / CULTURE / PLAY / DATA / STORY / CODE / CULTURE / PLAY /&nbsp;</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="section about" id="about" aria-labelledby="aboutTitle">
+      <div class="section-head reveal">
+        <div class="section-index">01 / ABOUT ME</div>
+        <h2 id="aboutTitle" class="section-title">一个相信<span class="serif-accent">数据与人文共振</span>的人。</h2>
+        <p class="section-desc">保留原来的交互式简历入口，同时把关键背景拆成可展开的时间节点，让经历不只是文字列表。</p>
+      </div>
+
+      <div class="about-grid">
+        <article class="about-panel reveal">
+          <div class="panel-kicker">BASIC / 个人基本介绍</div>
+          <p class="about-lead">解慧萱 Xie Huixuan，大数据与财务管理背景，现于岭南大学攻读艺术科技与商业理学硕士。</p>
+          <p>我喜欢在严谨数字背后找到温柔的“故事”：既沉迷 Python 与财务报表，也热爱艺术、品牌与跨文化沟通。目标是把商业洞察变成可被讲述、可被操作的体验。</p>
+          <div class="about-tags">
+            <span>数据叙事</span><span>艺术科技</span><span>品牌策略</span><span>跨文化沟通</span><span>文化产业分析</span>
+          </div>
+          <a class="text-link" href="https://huixuan-xie.github.io/xiehuixuan-resume/" target="_blank" rel="noopener">打开完整交互式简历 <span aria-hidden="true">↗</span></a>
+        </article>
+
+        <article class="about-panel reveal">
+          <div class="panel-kicker">EDUCATION & SKILLS / 教育与技能</div>
+          <div class="edu-line"><span>2026—2027</span><div><b>岭南大学</b><p>艺术科技与商业 · 理学硕士在读</p></div></div>
+          <div class="edu-line"><span>2022—2026</span><div><b>海南科技职业大学</b><p>大数据与财务管理 · 管理学学士 · GPA 3.61/4.0</p></div></div>
+          <div class="skill-group">
+            <div class="skill"><div class="skill-top"><span>Excel / 数据分析</span><b>92</b></div><div class="skill-bar"><i style="--w:92%"></i></div></div>
+            <div class="skill"><div class="skill-top"><span>Financial Mgmt</span><b>90</b></div><div class="skill-bar"><i style="--w:90%"></i></div></div>
+            <div class="skill"><div class="skill-top"><span>用友 · 金蝶 ERP</span><b>88</b></div><div class="skill-bar"><i style="--w:88%"></i></div></div>
+            <div class="skill"><div class="skill-top"><span>SPSS / Python</span><b>85 / 80</b></div><div class="skill-bar"><i style="--w:85%"></i></div></div>
+            <div class="skill"><div class="skill-top"><span>Marketing</span><b>78</b></div><div class="skill-bar"><i style="--w:78%"></i></div></div>
+          </div>
+          <div class="lang-row"><span>中文 Native</span><span>English Fluent</span><span>粤语 Basic</span></div>
+        </article>
+
+        <article class="about-panel about-timeline-panel reveal">
+          <div class="panel-kicker">INTERACTIVE TIMELINE / 点击展开经历</div>
+          <div class="timeline" id="aboutTimeline">
+            <div class="tl-item">
+              <button class="tl-head" type="button" aria-expanded="false"><span>2022—26</span><b>本科 · 大数据与财务管理</b><i>+</i></button>
+              <div class="tl-detail"><p>主修财务会计、计量经济学、Python 数据分析、SPSS、机器学习导论、市场调研等；任学生会文体部部长，多次获评优秀志愿者。</p></div>
+            </div>
+            <div class="tl-item">
+              <button class="tl-head" type="button" aria-expanded="false"><span>2024</span><b>潍坊明亮精细陶瓷 · 营销实习</b><i>+</i></button>
+              <div class="tl-detail"><p>做行业调研、竞品与客户需求分析，参与公众号 / 微博传播与宣传物料设计；第一次把行业数据翻译成客户听得懂的故事。</p></div>
+            </div>
+            <div class="tl-item">
+              <button class="tl-head" type="button" aria-expanded="false"><span>2025</span><b>昌乐爱杰口腔医院 · 财务实习</b><i>+</i></button>
+              <div class="tl-detail"><p>参与预算差异分析、税务申报协作、月度资产配置报告与可视化图表，理解账本如何与医疗合规相互绑定。</p></div>
+            </div>
+            <div class="tl-item">
+              <button class="tl-head" type="button" aria-expanded="false"><span>2026</span><b>毕业论文 · 房地产财务风险</b><i>+</i></button>
+              <div class="tl-detail"><p>以 C 公司为例，从偿债、营运、盈利、成长四维建立财务风险指标体系，并提出具体防控措施。</p></div>
+            </div>
+            <div class="tl-item">
+              <button class="tl-head" type="button" aria-expanded="false"><span>2026—27</span><b>岭南大学 · 艺术科技与商业</b><i>+</i></button>
+              <div class="tl-detail"><p>聚焦文化产业数字化、创意经济与新媒体艺术，关注艺术科技产业、文化 IP 商业化与艺术市场数据分析。</p></div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- WORKS -->
+    <section class="section works" id="works" aria-labelledby="worksTitle">
+      <div class="section-head reveal">
+        <div class="section-index">02 / MY WORKS</div>
+        <h2 id="worksTitle" class="section-title">三件作品，<span class="serif-accent">三种可进入的体验。</span></h2>
+        <p class="section-desc">按作业要求分为三部分：交互式简历、云端巡逻小游戏、3D 虚拟角色。每件作品都有独立详情页，统一包含成品、简介、调研、构思、交互、制作、测试与 200 字总结。</p>
+      </div>
+
+      <article class="work-card reveal" id="work-resume">
+        <div class="work-head"><div class="work-index">WORK 01 / 交互式简历</div><div class="work-tags"><span>在线体验</span><span>交互效果</span><span>身份设计</span></div></div>
+        <div class="work-body">
+          <div class="work-copy">
+            <h3 class="work-title">数据の身份护照</h3>
+            <p class="work-summary">把静态履历改造成可进入的身份现场：护照卡、编号章节、中英双语标签与终端式联系区，让财务严谨与文化柔软同时被看见。</p>
+            <div class="work-actions">
+              <a class="btn btn-primary btn-sm" href="https://huixuan-xie.github.io/xiehuixuan-resume/" target="_blank" rel="noopener">在线体验 ↗</a>
+              <a class="btn btn-ghost btn-sm" href="work-detail.html?work=resume">查看详情 ↗</a>
+            </div>
+          </div>
+          <a class="preview-frame" href="https://huixuan-xie.github.io/xiehuixuan-resume/" target="_blank" rel="noopener" aria-label="打开交互式简历">
+            <div class="preview-bar"><span class="dots"><i></i><i></i><i></i></span><span class="preview-url">xiehuixuan-resume</span><span class="preview-label">LIVE</span></div>
+            <div class="preview-body"><img class="cover-image" src="assets/cover-resume.png" alt="交互式简历封面"><div class="preview-hint">点击封面在线体验 ↗</div></div>
+          </a>
+        </div>
+      </article>
+
+      <article class="work-card reveal" id="work-game">
+        <div class="work-head"><div class="work-index">WORK 02 / 互动小游戏</div><div class="work-tags"><span>云端巡逻</span><span>Canvas 2D</span><span>即点即玩</span></div></div>
+        <div class="work-body work-body--reverse">
+          <div class="work-copy">
+            <h3 class="work-title">云端巡逻<span class="work-en">· 飞天小女警</span></h3>
+            <p class="work-summary">在左侧上下飞行，躲开城市建筑与空中障碍，收集泡泡保护自己。白天 / 夜晚、粉 / 蓝 / 绿穿搭，让一套碰撞规则拥有可选择的情绪。</p>
+            <div class="work-actions">
+              <a class="btn btn-primary btn-sm" href="#playground">进入游戏区 ↗</a>
+              <a class="btn btn-ghost btn-sm" href="work-detail.html?work=game">查看详情 ↗</a>
+            </div>
+          </div>
+          <a class="preview-frame" href="#playground" aria-label="进入游戏区">
+            <div class="preview-bar"><span class="dots"><i></i><i></i><i></i></span><span class="preview-url">云端巡逻 · 飞天小女警</span><span class="preview-label">PLAY</span></div>
+            <div class="preview-body preview-body--game"><img class="cover-image" src="assets/cover-game.png" alt="云端巡逻小游戏封面"><div class="preview-hint">点击进入 PLAYGROUND ↗</div></div>
+          </a>
+        </div>
+      </article>
+
+      <article class="work-card reveal" id="work-model">
+        <div class="work-head"><div class="work-index">WORK 03 / 3D 虚拟角色</div><div class="work-tags"><span>模型展示</span><span>动作预览</span><span>网站引导员</span></div></div>
+        <div class="work-body">
+          <div class="work-copy">
+            <h3 class="work-title">混元 3D 角色</h3>
+            <p class="work-summary">从混元 3D 导出的角色成为网站的虚拟引导员：首页提供 12 个预渲染视角，可用滑杆、按钮或方向键切换。当前文件为静态网格，骨骼与动画状态在详情页如实记录。</p>
+            <div class="work-actions">
+              <a class="btn btn-primary btn-sm" href="#top">回到首页看引导员 ↑</a>
+              <a class="btn btn-ghost btn-sm" href="work-detail.html?work=avatar">查看详情 ↗</a>
+            </div>
+          </div>
+          <div class="preview-frame">
+            <div class="preview-bar"><span class="dots"><i></i><i></i><i></i></span><span class="preview-url">assets / guide-frames</span><span class="preview-label">12 VIEW</span></div>
+            <div class="preview-body"><img class="cover-image" src="assets/cover-character.png" alt="3D 虚拟角色封面"></div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- PLAYGROUND -->
+    <section class="section playground" id="playground" aria-labelledby="playgroundTitle">
+      <div class="section-head reveal">
+        <div class="section-index">03 / PLAYGROUND</div>
+        <h2 id="playgroundTitle" class="section-title">互动体验 <span class="serif-accent">PLAYGROUND。</span></h2>
+        <p class="section-desc">小游戏单独成为可进入的游戏区：先看封面和规则，点击「开始游戏」会直接打开全屏游戏页面，进入后即可开始游玩。</p>
+      </div>
+
+      <div class="playground-grid">
+        <div class="play-info reveal">
+          <div class="play-cover-label mono">GAME 01 · SKY PATROL</div>
+          <h3>云端巡逻</h3>
+          <p>角色固定在画面左侧，只需控制上下高度。躲开贴地建筑与空中障碍，收集泡泡获得一次性护盾；飞行距离、存活时间和最佳成绩会实时记录。</p>
+          <div class="rule-list">
+            <div><b>目标</b><span>飞得更远、活得更久，刷新 BEST FLIGHT</span></div>
+            <div><b>操作</b><span>↑↓ / WS 或按住上下拖动；SPACE 暂停</span></div>
+            <div><b>护盾</b><span>撞到障碍时消耗 1 个泡泡并移除该障碍</span></div>
+            <div><b>结束</b><span>出现“本次巡逻结束”弹窗后点击“再飞一次”</span></div>
+          </div>
+          <div class="play-actions">
+            <a class="btn btn-primary" id="startGame" href="assets/game.html" target="_blank" rel="noopener">开始游戏 <span aria-hidden="true">↗</span></a>
+            <a class="btn btn-ghost" id="restartGame" href="assets/game.html" target="_blank" rel="noopener">重新进入 <span aria-hidden="true">↗</span></a>
+          </div>
+          <p class="play-note">点击后会直接打开独立游戏页面，进入后选择时段与穿搭即可开始；游戏内 SPACE 可暂停 / 继续。</p>
+        </div>
+
+        <div class="game-window reveal">
+          <div class="preview-bar"><span class="dots"><i></i><i></i><i></i></span><span class="preview-url">云端巡逻 · 已上线版本</span><span class="preview-label">PLAYABLE</span></div>
+          <div class="game-stage">
+            <img class="game-cover" src="assets/cover-game.png" alt="云端巡逻游戏封面">
+            <div class="game-hint">点击「开始游戏」直接全屏游玩 ↗</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROCESS -->
+    <section class="section process" id="process" aria-labelledby="processTitle">
+      <div class="section-head reveal">
+        <div class="section-index">04 / DESIGN PROCESS</div>
+        <h2 id="processTitle" class="section-title">设计过程 <span class="serif-accent">DESIGN PROCESS。</span></h2>
+        <p class="section-desc">三个作品详情页统一采用五步结构。这里展示框架与对应证据；具体草图、流程、参数与调试记录见各作品详情页。</p>
+      </div>
+
+      <div class="process-grid reveal">
+        <article class="process-step"><span>01</span><h3>用户调研 <small>User Research</small></h3><p>从目标用户、使用场景和体验痛点出发，说明“为什么做”。简历面向招聘方速读，游戏面向碎片化试玩，3D 角色面向网页导览。</p></article>
+        <article class="process-step"><span>02</span><h3>创意构思 <small>Ideation</small></h3><p>保留草图、参考方向与核心设定：护照卡 / 章节编号、单轴飞行与双层障碍、围绕角色搭建虚拟引导场景。</p></article>
+        <article class="process-step"><span>03</span><h3>交互逻辑 <small>Interaction Design</small></h3><p>用流程图解释页面路径、状态机与操作方式：锚点导航、READY→PLAYING→PAUSED→OVER、相机控制三通道。</p></article>
+        <article class="process-step"><span>04</span><h3>制作实现 <small>Development</small></h3><p>记录工具与技术：纯 HTML/CSS/JS、Canvas 2D、Pointer Events、localStorage、glTF/GLB、预渲染视角帧与 glTF-Transform。</p></article>
+        <article class="process-step"><span>05</span><h3>测试与优化 <small>Testing</small></h3><p>使用真实调试记录：统计动画初始帧、深色主题对比度、iframe 白屏、碰撞盒公平性、GLB 59 MB→815 KB、3D 焦点丢失等问题。</p></article>
+      </div>
+
+      <div class="process-links reveal">
+        <a href="work-detail.html?work=resume">查看简历设计过程 ↗</a>
+        <a href="work-detail.html?work=game">查看游戏设计过程 ↗</a>
+        <a href="work-detail.html?work=avatar">查看 3D 角色设计过程 ↗</a>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section class="section contact" id="contact" aria-labelledby="contactTitle">
+      <div class="contact-inner reveal">
+        <div class="contact-copy">
+          <div class="section-index">05 / CONTACT</div>
+          <h2 id="contactTitle" class="section-title">如果你正在寻找<br><span class="serif-accent">会讲故事的数据人。</span></h2>
+          <p>欢迎联系。我对文化产业数据分析、品牌策略与新媒体艺术商业化方向尤其感兴趣。</p>
+          <div class="status-pill"><span></span> AVAILABLE · OPEN TO RELOCATE</div>
+        </div>
+        <div class="contact-panel">
+          <div class="terminal-bar"><span class="dots"><i></i><i></i><i></i></span><span>contact.info</span></div>
+          <div class="terminal-body">
+            <p><span class="prompt">$</span> cat profile.json</p>
+            <p><span class="key">name</span> = <span class="str">"解慧萱 / Xie Huixuan"</span></p>
+            <p><span class="key">email</span> = <span class="str">"xiehuixuan2003@163.com"</span></p>
+            <p><span class="key">phone</span> = <span class="str">"+86 15705365088"</span></p>
+            <p><span class="key">focus</span> = [<span class="str">"data"</span>, <span class="str">"art"</span>, <span class="str">"culture"</span>]</p>
+            <p><span class="prompt">$</span> status = <span class="str">"available"</span><span class="cursor"></span></p>
+          </div>
+          <div class="contact-actions">
+            <a class="btn btn-primary" href="mailto:xiehuixuan2003@163.com">发送邮件 ↗</a>
+            <button class="btn btn-ghost" id="copyEmail" type="button">复制邮箱 ⧉</button>
+          </div>
+          <div class="toast" id="toast" role="status" aria-live="polite">已复制邮箱</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand"><span class="brand-mark small">解</span><span>灵感游乐场 IDEA PLAYGROUND · 解慧萱 B3 作品集</span></div>
+      <p>IDEA PLAYGROUND · TECH × ART × CULTURE · 纯 HTML / CSS / JAVASCRIPT · 2026</p>
+      <a href="#top">回到顶部 ↑</a>
+    </div>
+  </footer>
+
+  <button class="back-to-top" id="backToTop" type="button" aria-label="回到顶部">↑</button>
+
+  <script src="script.js"></script>
+</body>
+</html>

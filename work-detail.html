@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="day">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="灵感游乐场作品详情页：作品成品、简介、用户调研、前期构思、交互逻辑、制作实现、测试优化与 200 字总结。">
+  <title>作品详情｜灵感游乐场 IDEA PLAYGROUND</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="snow-layer" id="snowLayer" aria-hidden="true"></div>
+  <div class="scroll-progress" aria-hidden="true"><span id="progressBar"></span></div>
+
+  <header class="site-header" id="siteHeader">
+    <div class="header-inner">
+      <a class="brand" href="index.html" aria-label="返回作品集首页">
+        <span class="brand-mark">解</span>
+        <span class="brand-text"><strong>灵感游乐场</strong><small>IDEA PLAYGROUND · B3</small></span>
+      </a>
+      <nav class="nav" aria-label="作品详情导航">
+        <a class="nav-link" href="index.html#works">作品</a>
+        <a class="nav-link" href="index.html#process">过程</a>
+        <a class="nav-link" href="index.html#playground">玩游戏</a>
+        <a class="nav-link" href="index.html#contact">联系</a>
+      </nav>
+      <div class="header-actions">
+        <button class="icon-btn theme-toggle" id="themeToggle" type="button" aria-label="切换昼夜主题" aria-pressed="false"><span class="theme-icon" aria-hidden="true">☾</span></button>
+        <a class="header-cta" href="index.html">返回首页 ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <div id="detailRoot"></div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand"><span class="brand-mark small">解</span><span>灵感游乐场 IDEA PLAYGROUND · 解慧萱 B3 作品集</span></div>
+      <p>WORK DETAIL · TECH × ART × CULTURE · 2026</p>
+      <a href="index.html">回到首页 ↑</a>
+    </div>
+  </footer>
+
+  <button class="back-to-top" id="backToTop" type="button" aria-label="回到顶部">↑</button>
+
+  <script src="detail.js"></script>
+</body>
+</html>

@@ -1,0 +1,793 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#83d8f4">
+<title>云端巡逻 · 飞天小女警</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&family=Noto+Sans+SC:wght@500;600;700;800;900&display=swap');
+:root{font-family:"Nunito","Noto Sans SC",sans-serif;color:#18354f;background:#dff5f8;font-synthesis:none;text-rendering:optimizeLegibility;--ink:#18354f;--coral:#f36e62;--pink:#fb709d;--blue:#317eaa}
+*{box-sizing:border-box}
+body{min-width:320px;min-height:100vh;margin:0;padding:16px;background:radial-gradient(ellipse at 8% 7%,#fff7cf 0,transparent 24%),linear-gradient(145deg,#f5fbf3,#dff5f8 52%,#d5eafa);display:grid;place-items:center}
+button{font:inherit}
+.shell{width:min(100%,1680px);animation:arrive .65s cubic-bezier(.2,.8,.2,1) both}
+.masthead{display:flex;justify-content:space-between;align-items:center;margin:0 4px 14px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-mark{width:45px;height:45px;display:grid;place-items:center;border:2px solid var(--ink);border-radius:15px;background:#fff;box-shadow:3px 3px 0 var(--ink);font-size:24px}
+.eyebrow{font-size:11px;font-weight:900;letter-spacing:1.5px;color:#51849b;text-transform:uppercase}
+h1{margin:2px 0 0;font-size:clamp(20px,3vw,27px);line-height:1.15;font-weight:900}
+.back{color:#52748b;font-size:13px;font-weight:800;text-decoration:none;padding:9px 12px;border-radius:10px;transition:background .2s,color .2s}
+.back:hover{background:#fff;color:var(--ink)}
+.game-frame{overflow:hidden;border:2px solid var(--ink);border-radius:20px;background:#fff;box-shadow:8px 9px 0 #a3cbd1;}
+.hud{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 19px;background:#fff;position:relative;z-index:1}
+.hud-left,.hud-right{display:flex;align-items:center;gap:10px}
+.shield-count{padding:5px 8px;border:1px solid #c9e8ea;border-radius:9px;background:#effafa;color:#438693;font-size:11px;font-weight:900;white-space:nowrap}
+.status-dot{width:9px;height:9px;border-radius:50%;background:#8ccf87;box-shadow:0 0 0 4px #e9f7e5}
+.status-label{font-size:13px;font-weight:900;color:#4b7186;white-space:nowrap}
+.score-box{min-width:92px;padding:7px 12px;border:1px solid #e4eef0;border-radius:11px;background:#f8fbfb;text-align:center}
+.score-label{display:block;font-size:9px;line-height:1.2;font-weight:900;letter-spacing:1px;color:#849daa}
+.score-value{display:block;font-size:20px;line-height:1.15;font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums}
+.icon-button{width:38px;height:38px;border:1px solid #e1ecee;border-radius:11px;background:#fff;color:#51778a;display:grid;place-items:center;cursor:pointer;transition:transform .15s,background .15s}
+.icon-button[hidden]{display:none}
+.icon-button:hover{transform:translateY(-1px);background:#f1f8f7}
+.icon-button svg{width:17px;height:17px}
+.stage{position:relative;height:min(77vh,900px);min-height:420px;overflow:hidden;touch-action:none;cursor:ns-resize;background:#87d7f3}
+canvas{width:100%;height:100%;display:block}
+.overlay{position:absolute;inset:0;display:grid;place-items:center;padding:20px;background:rgba(46,110,143,.12);transition:opacity .25s,visibility .25s}
+.overlay.hidden{opacity:0;visibility:hidden;pointer-events:none}
+.dialog{width:min(450px,92%);padding:25px 26px 23px;border:2px solid var(--ink);border-radius:17px;background:#fffdf4;box-shadow:5px 6px 0 var(--ink);text-align:center;animation:pop .4s cubic-bezier(.2,.8,.2,1) both}
+.dialog-kicker{font-size:10px;font-weight:900;letter-spacing:1.5px;color:#6fa3ae}
+.dialog h2{margin:5px 0 7px;font-size:27px;line-height:1.15;font-weight:900}
+.dialog p{margin:0 auto 16px;max-width:265px;color:#587587;font-size:13px;line-height:1.75;font-weight:700}
+.primary-button{min-height:45px;padding:0 23px;border:2px solid var(--ink);border-radius:11px;background:#ff809f;color:#fff;font-size:15px;font-weight:900;box-shadow:3px 3px 0 var(--ink);cursor:pointer;transition:transform .15s,box-shadow .15s}
+.primary-button:hover{transform:translate(1px,1px);box-shadow:2px 2px 0 var(--ink)}
+.mode-picker{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 auto 15px;max-width:290px}
+.mode-button{min-height:42px;border:1px solid #d5e4e6;border-radius:10px;background:#fff;color:#547184;font-size:13px;font-weight:900;cursor:pointer}
+.mode-button[aria-pressed="true"]{border:2px solid var(--ink);background:#dff5f8;color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
+.mode-picker[hidden]{display:none}
+.outfit-title{margin:0 0 7px;color:#6b8795;font-size:11px;font-weight:900}
+.outfit-picker{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 auto 15px;max-width:330px}
+.outfit-button{min-height:44px;display:flex;align-items:center;justify-content:center;gap:7px;border:1px solid #d5e4e6;border-radius:10px;background:#fff;color:#547184;font-size:12px;font-weight:900;cursor:pointer}
+.outfit-button[aria-pressed="true"]{border:2px solid var(--ink);background:#f2f8f6;color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
+.outfit-swatch{width:15px;height:15px;border:2px solid rgba(24,53,79,.32);border-radius:50%;background:var(--swatch)}
+.outfit-picker[hidden]{display:none}
+.stage-footer{min-height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 19px;background:#fff;border-top:1px solid #ebf1ef;color:#698696;font-size:11px;font-weight:800}
+.controls{display:flex;gap:14px}.key{display:inline-grid;min-width:23px;height:21px;place-items:center;padding:0 5px;border:1px solid #dce9e9;border-bottom-width:2px;border-radius:6px;background:#f8fbfa;color:#557486;font-size:10px}
+.mobile-hint{display:none}
+@keyframes arrive{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pop{from{opacity:0;transform:translateY(7px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:600px){body{padding:10px}.masthead{margin:0 2px 10px}.brand-mark{width:40px;height:40px}.game-frame{border-radius:15px;box-shadow:5px 6px 0 #a3cbd1}.hud{height:57px;padding:0 11px}.stage{height:calc(100vh - 180px);min-height:380px;max-height:760px}.stage-footer{padding:0 11px}.desktop-hint{display:none}.mobile-hint{display:inline}.status-label{font-size:12px}.score-box{min-width:76px;padding:6px 9px}.score-value{font-size:18px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+@media(max-width:600px){.hud{padding-right:9px;padding-left:9px}.hud-left,.hud-right{gap:6px}.best-box{display:none}.score-box{min-width:62px;padding:6px 7px}.score-label{font-size:8px}.score-value{font-size:17px}.shield-count{padding:5px 6px;font-size:10px}}
+@media(max-width:600px){.stage-footer{flex-direction:column;align-items:flex-start;gap:8px;padding:9px 11px}.controls{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:6px}.controls>span{display:flex;align-items:center;flex-wrap:wrap;gap:4px}}
+</style>
+</head>
+<body>
+<main class="shell">
+  <header class="masthead">
+    <div class="brand"><div class="brand-mark" aria-hidden="true">☀</div><div><div class="eyebrow">SKY PATROL · 01</div><h1>云端巡逻</h1></div></div>
+    <a class="back" href="../index.html#playground">← 返回作品集</a>
+  </header>
+  <section class="game-frame" aria-label="飞天小女警飞行躲避游戏">
+    <div class="hud">
+      <div class="hud-left"><span class="status-dot" aria-hidden="true"></span><span class="status-label" id="status">准备出发</span><span class="shield-count" id="shield-count">泡泡 0</span></div>
+      <div class="hud-right">
+        <div class="score-box best-box"><span class="score-label">BEST FLIGHT</span><span class="score-value" id="best">000</span></div>
+        <div class="score-box"><span class="score-label">DISTANCE</span><span class="score-value" id="score">000</span></div>
+        <div class="score-box time-box"><span class="score-label">SURVIVED</span><span class="score-value" id="time">00:00</span></div>
+        <button class="icon-button" id="pause" aria-label="暂停游戏" title="暂停 / 继续" hidden>
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h4v14H7zm6 0h4v14h-4z"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="stage" id="stage">
+      <canvas id="game" aria-label="在宽阔天空中上下飞行，躲避房屋、鸟类、飞机、气球和火箭"></canvas>
+      <div class="overlay" id="overlay">
+        <div class="dialog"><div class="dialog-kicker">TOWNSVILLE NEEDS YOU</div><h2 id="dialog-title">选择巡逻时段</h2><p id="dialog-copy">在左侧上下飞行，躲开紧邻的城市建筑和空中障碍，收集泡泡保护自己。</p><div class="mode-picker" id="mode-picker" role="group" aria-label="选择昼夜模式"><button class="mode-button" type="button" data-mode="day" aria-pressed="true">☀ 白天</button><button class="mode-button" type="button" data-mode="night" aria-pressed="false">☾ 夜晚</button></div><div class="outfit-title">选择飞行穿搭</div><div class="outfit-picker" id="outfit-picker" role="group" aria-label="选择角色穿搭"><button class="outfit-button" type="button" data-outfit="pink" aria-pressed="true"><span class="outfit-swatch" style="--swatch:#f4749a"></span>粉色</button><button class="outfit-button" type="button" data-outfit="blue" aria-pressed="false"><span class="outfit-swatch" style="--swatch:#4e91d6"></span>蓝色</button><button class="outfit-button" type="button" data-outfit="green" aria-pressed="false"><span class="outfit-swatch" style="--swatch:#56aa78"></span>绿色</button></div><button class="primary-button" id="start">开始巡逻　→</button></div>
+      </div>
+    </div>
+    <div class="stage-footer"><span class="desktop-hint">✦ 按住并上下滑动，控制左侧飞行高度</span><span class="mobile-hint">✦ 手指上下拖动，控制飞行高度</span><span class="controls"><span><span class="key">↑</span> <span class="key">↓</span> 上下飞行</span><span><span class="key">SPACE</span> 暂停</span></span></div>
+  </section>
+</main>
+<script>
+(() => {
+  const canvas = document.querySelector('#game');
+  const context = canvas.getContext('2d');
+  const stage = document.querySelector('#stage');
+  const overlay = document.querySelector('#overlay');
+  const startButton = document.querySelector('#start');
+  const pauseButton = document.querySelector('#pause');
+  const modePicker = document.querySelector('#mode-picker');
+  const outfitPicker = document.querySelector('#outfit-picker');
+  const scoreLabel = document.querySelector('#score');
+  const timeLabel = document.querySelector('#time');
+  const shieldLabel = document.querySelector('#shield-count');
+  const bestLabel = document.querySelector('#best');
+  const statusLabel = document.querySelector('#status');
+  const titleLabel = document.querySelector('#dialog-title');
+  const copyLabel = document.querySelector('#dialog-copy');
+  const bestKey = 'sky-patrol-best';
+  let width = 0;
+  let height = 0;
+  let dpr = 1;
+  let state = 'ready';
+  let score = 0;
+  let elapsed = 0;
+  let spawnTimer = 0;
+  let airSpawnTimer = 1.8;
+  let bubbleTimer = 0;
+  let lastFrame = 0;
+  let pointerDown = false;
+  let pointerId = null;
+  let keys = new Set();
+  let houses = [];
+  let clouds = [];
+  let particles = [];
+  let airObstacles = [];
+  let bubbles = [];
+  let shields = 0;
+  let nextAirType = 'bird';
+  let worldMode = 'day';
+  let outfit = 'pink';
+  let firstBuildingPending = true;
+  let firstAirObstaclePending = true;
+  let buildingSequence = 0;
+  let airPatternIndex = 0;
+  let best = Number(localStorage.getItem(bestKey) || 0);
+  const player = { x: 110, y: 250, targetX: 110, targetY: 250, radius: 28, tilt: 0 };
+  bestLabel.textContent = String(best).padStart(3, '0');
+
+  function resize() {
+    const rect = stage.getBoundingClientRect();
+    width = rect.width;
+    height = rect.height;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    context.setTransform(dpr, 0, 0, dpr, 0, 0);
+    player.x = Math.min(player.x || width * .22, width * .3);
+    player.y = Math.min(player.y || height * .55, height - 80);
+    if (state === 'ready') {
+      player.x = width * .22;
+      player.y = height * .22;
+      player.targetX = player.x;
+      player.targetY = player.y;
+    }
+    clouds = Array.from({ length: 9 }, (_, index) => ({
+      x: (index * width / 7 + (index % 2) * 46) % (width + 100),
+      y: 30 + ((index * 83) % Math.max(100, height - 60)),
+      size: 26 + (index * 17) % 32,
+      speed: 8 + index % 4 * 4
+    }));
+    draw();
+  }
+
+  function roundedRect(x, y, w, h, radius, color) {
+    context.fillStyle = color;
+    context.beginPath();
+    context.roundRect(x, y, w, h, radius);
+    context.fill();
+  }
+
+  function drawCloud(x, y, size, alpha = 1) {
+    context.save();
+    context.globalAlpha = alpha;
+    context.fillStyle = '#fff';
+    context.beginPath();
+    context.ellipse(x, y, size * 1.1, size * .39, 0, 0, Math.PI * 2);
+    context.ellipse(x - size * .48, y - size * .12, size * .5, size * .34, 0, 0, Math.PI * 2);
+    context.ellipse(x + size * .05, y - size * .34, size * .57, size * .49, 0, 0, Math.PI * 2);
+    context.ellipse(x + size * .57, y - size * .08, size * .46, size * .31, 0, 0, Math.PI * 2);
+    context.fill();
+    context.restore();
+  }
+
+  function drawSky() {
+    const sky = context.createLinearGradient(0, 0, 0, height);
+    const night = worldMode === 'night';
+    sky.addColorStop(0, night ? '#101b3b' : '#7dcff2');
+    sky.addColorStop(.66, night ? '#293d68' : '#b3e8f4');
+    sky.addColorStop(1, night ? '#596c83' : '#e5f6e9');
+    context.fillStyle = sky;
+    context.fillRect(0, 0, width, height);
+    context.save();
+    if (night) {
+      context.fillStyle = 'rgba(246,250,255,.82)';
+      for (let star = 0; star < 42; star += 1) {
+        const x = (star * 137 + 53) % Math.max(width, 1);
+        const y = (star * 79 + 31) % Math.max(Math.floor(height * .72), 1);
+        context.globalAlpha = .3 + (star % 4) * .16;
+        context.beginPath(); context.arc(x, y, 1 + star % 3 * .35, 0, Math.PI * 2); context.fill();
+      }
+      context.globalAlpha = .9;
+      context.fillStyle = '#f8edc8';
+      context.beginPath(); context.arc(width * .82, height * .2, Math.min(36, height * .075), 0, Math.PI * 2); context.fill();
+      context.fillStyle = '#293d68';
+      context.beginPath(); context.arc(width * .84, height * .17, Math.min(34, height * .07), 0, Math.PI * 2); context.fill();
+    } else {
+      context.globalAlpha = .35;
+      context.fillStyle = '#fff8cc';
+      context.beginPath(); context.arc(width * .82, height * .2, Math.min(width, height) * .19, 0, Math.PI * 2); context.fill();
+      context.globalAlpha = 1;
+      context.fillStyle = '#ffe682';
+      context.beginPath(); context.arc(width * .82, height * .2, Math.min(52, height * .09), 0, Math.PI * 2); context.fill();
+      for (let ray = 0; ray < 12; ray += 1) {
+        const angle = ray * Math.PI / 6 + elapsed * .08;
+        const cx = width * .82;
+        const cy = height * .2;
+        context.strokeStyle = 'rgba(255,222,124,.72)';
+        context.lineWidth = 2;
+        context.beginPath();
+        context.moveTo(cx + Math.cos(angle) * 46, cy + Math.sin(angle) * 46);
+        context.lineTo(cx + Math.cos(angle) * 54, cy + Math.sin(angle) * 54);
+        context.stroke();
+      }
+    }
+    context.restore();
+    clouds.forEach(cloud => drawCloud(cloud.x, cloud.y, cloud.size, night ? .24 : .87));
+    context.fillStyle = night ? 'rgba(205,224,255,.12)' : 'rgba(255,255,255,.22)';
+    context.beginPath();
+    context.ellipse(width * .25, height + 70, width * .6, height * .24, 0, 0, Math.PI * 2);
+    context.ellipse(width * .9, height + 85, width * .57, height * .2, 0, 0, Math.PI * 2);
+    context.fill();
+  }
+
+  function drawHouse(house) {
+    const { x, y, w, h, type } = house;
+    const buildings = [
+      { name: '医院', wall: '#f5eee4', roof: '#df766d', accent: '#e65f59', kind: 'hospital' },
+      { name: '商场', wall: '#efb1a2', roof: '#c95f68', accent: '#f3d16b', kind: 'mall' },
+      { name: '超市', wall: '#cfe2a9', roof: '#6f9c70', accent: '#e17d56', kind: 'market' },
+      { name: '水族馆', wall: '#b8dce2', roof: '#529eb2', accent: '#fff0bd', kind: 'aquarium' },
+      { name: '机场', wall: '#d8e1e4', roof: '#7894a4', accent: '#f0c767', kind: 'airport' },
+      { name: '银行', wall: '#e8d8b2', roof: '#738a78', accent: '#d6ad61', kind: 'bank' },
+      { name: '学校', wall: '#f0d39a', roof: '#d98561', accent: '#78a5a2', kind: 'school' },
+      { name: '博物馆', wall: '#f1dfbd', roof: '#b7936d', accent: '#8d745e', kind: 'museum' }
+    ];
+    const building = buildings[type % buildings.length];
+    context.save();
+    context.translate(x, y);
+    context.fillStyle = 'rgba(31,64,78,.2)';
+    context.fillRect(-6, h - 4, w + 12, 10);
+    context.fillStyle = building.wall;
+    context.strokeStyle = '#33566a';
+    context.lineWidth = 3;
+    if (building.kind === 'bank') {
+      context.fillStyle = building.roof;
+      context.beginPath(); context.moveTo(-5, h * .22); context.lineTo(w / 2, 0); context.lineTo(w + 5, h * .22); context.closePath(); context.fill(); context.stroke();
+      context.fillStyle = building.wall; context.fillRect(0, h * .22, w, h * .78); context.strokeRect(0, h * .22, w, h * .78);
+      for (let column = 0; column < 4; column += 1) {
+        const colX = w * (.12 + column * .22);
+        context.fillStyle = '#f6f0dc'; context.fillRect(colX, h * .35, w * .09, h * .5); context.strokeRect(colX, h * .35, w * .09, h * .5);
+      }
+    } else {
+      context.fillRect(0, h * .15, w, h * .85);
+      context.strokeRect(0, h * .15, w, h * .85);
+      context.fillStyle = building.roof;
+      if (building.kind === 'airport') {
+        context.fillRect(-8, h * .1, w + 16, h * .1);
+        context.fillStyle = '#a8bdc7'; context.fillRect(w * .72, -h * .28, w * .16, h * .38); context.strokeRect(w * .72, -h * .28, w * .16, h * .38);
+        context.fillStyle = building.roof; context.fillRect(w * .69, -h * .31, w * .22, h * .07);
+      } else if (building.kind === 'school' || building.kind === 'museum') {
+        context.beginPath(); context.moveTo(-7, h * .18); context.lineTo(w * .5, 0); context.lineTo(w + 7, h * .18); context.closePath(); context.fill(); context.stroke();
+        if (building.kind === 'museum') {
+          context.fillStyle = '#ead3ad'; context.fillRect(w * .08, h * .22, w * .84, h * .11);
+          context.fillStyle = '#fff3d8';
+          for (let column = 0; column < 5; column += 1) {
+            const columnX = w * (.12 + column * .17);
+            context.fillRect(columnX, h * .35, w * .08, h * .48);
+            context.strokeRect(columnX, h * .35, w * .08, h * .48);
+          }
+          context.strokeStyle = building.accent; context.lineWidth = 3;
+          context.beginPath(); context.moveTo(w * .39, h * .58); context.lineTo(w * .47, h * .49); context.lineTo(w * .56, h * .58); context.lineTo(w * .64, h * .51); context.lineTo(w * .71, h * .61); context.stroke();
+        }
+      } else {
+        context.fillRect(-6, h * .08, w + 12, h * .12); context.strokeRect(-6, h * .08, w + 12, h * .12);
+        if (building.kind === 'mall') {
+          context.fillStyle = building.accent;
+          for (let awning = 0; awning < 5; awning += 1) context.fillRect(awning * w / 5, h * .33, w / 10, h * .09);
+        }
+      }
+      const floors = building.kind === 'museum' ? 0 : Math.max(2, Math.floor(h / 58));
+      const columns = building.kind === 'aquarium' || building.kind === 'mall' ? 4 : 3;
+      for (let floor = 0; floor < floors; floor += 1) {
+        for (let column = 0; column < columns; column += 1) {
+          const windowX = w * (.1 + column * (.8 / columns));
+          const windowY = h * (.29 + floor * (.57 / floors));
+          const windowW = w * (.13);
+          const windowH = h * (.13);
+          context.fillStyle = building.kind === 'aquarium' ? '#78c7d3' : '#dcf4ed';
+          context.fillRect(windowX, windowY, windowW, windowH);
+          context.strokeStyle = 'rgba(51,86,106,.55)'; context.lineWidth = 1.5;
+          context.strokeRect(windowX, windowY, windowW, windowH);
+        }
+      }
+      if (building.kind === 'hospital') {
+        context.fillStyle = '#fff'; context.fillRect(w * .44, h * .04, w * .12, h * .22);
+        context.fillStyle = building.accent; context.fillRect(w * .485, h * .075, w * .03, h * .15); context.fillRect(w * .455, h * .13, w * .09, h * .03);
+      }
+      if (building.kind === 'aquarium') {
+        context.fillStyle = building.accent; context.beginPath(); context.arc(w * .78, h * .48, 7, 0, Math.PI * 2); context.fill();
+        context.beginPath(); context.arc(w * .72, h * .42, 3, 0, Math.PI * 2); context.fill();
+      }
+      if (building.kind === 'school') {
+        context.fillStyle = building.accent; context.beginPath(); context.moveTo(w * .78, h * .03); context.lineTo(w * .98, h * .08); context.lineTo(w * .78, h * .13); context.fill();
+      }
+    }
+    context.fillStyle = building.accent;
+    roundedRect(w * .28, h * .69, w * .44, h * .19, 5, building.accent);
+    context.fillStyle = '#fff';
+    context.font = 'bold 20px "Noto Sans SC", sans-serif';
+    context.textAlign = 'center'; context.textBaseline = 'middle';
+    context.fillText(building.name, w * .5, h * .785);
+    context.fillStyle = '#80594e';
+    context.fillRect(w * .44, h * .88, w * .12, h * .12);
+    context.restore();
+  }
+
+  function buildingHeight(type) {
+    if (type === 4) return Math.min(205 + Math.random() * 25, height * .62);
+    if (type === 1 || type === 3) return Math.min(225 + Math.random() * 55, height * .58);
+    return Math.min(145 + Math.random() * 85, height * .48);
+  }
+
+  function drawAirObstacle(obstacle) {
+    context.save();
+    context.translate(obstacle.x, obstacle.y);
+    context.scale(1.55, 1.55);
+    context.strokeStyle = '#6e4b54';
+    context.lineWidth = 2;
+    if (obstacle.type === 'bird') {
+      context.fillStyle = '#d7655d';
+      context.beginPath(); context.ellipse(0, 0, 19, 10, -.08, 0, Math.PI * 2); context.fill(); context.stroke();
+      context.fillStyle = '#e78370';
+      context.beginPath(); context.moveTo(-7, -3); context.quadraticCurveTo(-3, -23, 8, -8); context.quadraticCurveTo(2, -3, -7, -3); context.fill(); context.stroke();
+      context.fillStyle = '#f4c76e';
+      context.beginPath(); context.moveTo(17, -2); context.lineTo(27, 1); context.lineTo(17, 4); context.closePath(); context.fill();
+      context.fillStyle = '#fff'; context.beginPath(); context.arc(10, -3, 3.2, 0, Math.PI * 2); context.fill();
+      context.fillStyle = '#26394e'; context.beginPath(); context.arc(11, -3, 1.4, 0, Math.PI * 2); context.fill();
+    } else if (obstacle.type === 'balloon') {
+      context.fillStyle = '#f18b76';
+      context.beginPath(); context.moveTo(24, 0); context.bezierCurveTo(48, 0, 49, 37, 24, 45); context.bezierCurveTo(-1, 37, 0, 0, 24, 0); context.closePath(); context.fill(); context.stroke();
+      context.strokeStyle = 'rgba(255,244,206,.8)'; context.lineWidth = 3;
+      context.beginPath(); context.moveTo(12, 9); context.quadraticCurveTo(24, 23, 16, 40); context.moveTo(36, 9); context.quadraticCurveTo(24, 23, 32, 40); context.stroke();
+      context.fillStyle = '#ffe3a3';
+      context.beginPath(); context.moveTo(16, 45); context.lineTo(32, 45); context.lineTo(29, 55); context.lineTo(19, 55); context.closePath(); context.fill(); context.stroke();
+      context.strokeStyle = '#75566a'; context.lineWidth = 1.5;
+      context.beginPath(); context.moveTo(20, 45); context.lineTo(20, 50); context.moveTo(28, 45); context.lineTo(28, 50); context.stroke();
+    } else if (obstacle.type === 'plane') {
+      context.fillStyle = '#f4c76e';
+      context.beginPath(); context.moveTo(-34, 1); context.lineTo(-14, -4); context.lineTo(-2, -22); context.lineTo(6, -22); context.lineTo(1, -3); context.lineTo(24, 0); context.lineTo(33, -8); context.lineTo(37, -7); context.lineTo(33, 2); context.lineTo(37, 10); context.lineTo(33, 11); context.lineTo(24, 5); context.lineTo(1, 7); context.lineTo(6, 25); context.lineTo(-2, 25); context.lineTo(-14, 6); context.closePath(); context.fill(); context.stroke();
+      context.fillStyle = '#fff4d6'; context.beginPath(); context.ellipse(17, 1, 4, 2, 0, 0, Math.PI * 2); context.fill();
+    } else if (obstacle.type === 'helicopter') {
+      context.strokeStyle = '#44596d';
+      context.lineWidth = 2.5;
+      context.beginPath(); context.moveTo(12, 0); context.lineTo(39, -7); context.lineTo(44, -4); context.lineTo(42, 2); context.lineTo(14, 5); context.stroke();
+      context.fillStyle = '#62b8a2';
+      context.beginPath(); context.ellipse(-3, 0, 23, 12, 0, Math.PI, Math.PI * 2); context.lineTo(20, 6); context.quadraticCurveTo(8, 15, -12, 10); context.closePath(); context.fill(); context.stroke();
+      context.fillStyle = '#bdebf1';
+      context.beginPath(); context.ellipse(3, -4, 9, 6, 0, Math.PI, Math.PI * 2); context.fill(); context.stroke();
+      context.strokeStyle = '#44596d'; context.lineWidth = 2;
+      context.beginPath(); context.moveTo(-10, 12); context.lineTo(-14, 18); context.lineTo(10, 18); context.lineTo(14, 12); context.stroke();
+      context.save(); context.translate(-3, -13); context.rotate(obstacle.rotorAngle || 0);
+      context.lineWidth = 2.5; context.beginPath(); context.moveTo(-30, 0); context.lineTo(30, 0); context.moveTo(0, -4); context.lineTo(0, 4); context.stroke(); context.restore();
+      context.beginPath(); context.moveTo(42, -4); context.lineTo(47, -11); context.moveTo(42, -4); context.lineTo(49, 1); context.stroke();
+    } else {
+      context.fillStyle = '#ea6d68';
+      context.beginPath(); context.moveTo(0, -28); context.quadraticCurveTo(20, -8, 15, 17); context.lineTo(-15, 17); context.quadraticCurveTo(-20, -8, 0, -28); context.closePath(); context.fill(); context.stroke();
+      context.fillStyle = '#ffcf61';
+      context.beginPath(); context.moveTo(-10, 14); context.lineTo(-22, 27); context.lineTo(-9, 23); context.lineTo(0, 34); context.lineTo(8, 23); context.lineTo(21, 27); context.lineTo(11, 14); context.closePath(); context.fill(); context.stroke();
+      context.fillStyle = '#bdebf1'; context.beginPath(); context.arc(0, -5, 5, 0, Math.PI * 2); context.fill(); context.stroke();
+    }
+    context.restore();
+  }
+
+  function airObstacleHalfHeight(type) {
+    return ({ bird: 40, balloon: 86, plane: 43, helicopter: 38, rocket: 56 })[type] || 42;
+  }
+
+  function airLaneY(type, ratio) {
+    const halfHeight = airObstacleHalfHeight(type);
+    const airportHeight = Math.min(230, height * .62);
+    const mallAquariumHeight = Math.min(280, height * .58);
+    const tallestRoof = Math.max(airportHeight * 1.31, mallAquariumHeight * .85);
+    const roofClearance = height - tallestRoof;
+    const minY = halfHeight + 16;
+    const maxY = Math.max(minY, roofClearance - halfHeight - 16);
+    const lanes = {
+      rocket: [height * .08, height * .19],
+      plane: [height * .2, height * .3],
+      helicopter: [height * .2, height * .3],
+      bird: [height * .32, height * .43],
+      balloon: [height * .25, height * .34]
+    };
+    const [laneStart, laneEnd] = lanes[type] || lanes.bird;
+    const rangeStart = Math.max(minY, laneStart);
+    const rangeEnd = Math.min(maxY, laneEnd);
+    if (rangeEnd <= rangeStart) return maxY;
+    return rangeStart + (rangeEnd - rangeStart) * Math.max(0, Math.min(1, ratio));
+  }
+
+  function drawBubble(bubble) {
+    context.save(); context.translate(bubble.x, bubble.y);
+    context.fillStyle = 'rgba(255,255,255,.32)'; context.strokeStyle = '#fff'; context.lineWidth = 2;
+    context.beginPath(); context.arc(0, 0, bubble.radius, 0, Math.PI * 2); context.fill(); context.stroke();
+    context.fillStyle = 'rgba(255,255,255,.9)'; context.beginPath(); context.ellipse(-bubble.radius * .3, -bubble.radius * .34, bubble.radius * .17, bubble.radius * .28, -.5, 0, Math.PI * 2); context.fill();
+    context.strokeStyle = 'rgba(130,214,226,.8)'; context.beginPath(); context.arc(0, 0, bubble.radius - 4, .45, 1.35); context.stroke();
+    context.restore();
+  }
+
+  function drawShield() {
+    if (!shields) return;
+    context.save(); context.strokeStyle = 'rgba(255,255,255,.92)'; context.fillStyle = 'rgba(123,225,238,.18)'; context.lineWidth = 3;
+    context.beginPath(); context.arc(player.x, player.y, player.radius + 12, 0, Math.PI * 2); context.fill(); context.stroke();
+    context.restore();
+  }
+
+  function drawHero() {
+    const { x, y, radius } = player;
+    const outfits = {
+      pink: { suit: '#f4749a', badge: '#e95567' },
+      blue: { suit: '#4e91d6', badge: '#315fbd' },
+      green: { suit: '#56aa78', badge: '#34825a' }
+    };
+    const colors = outfits[outfit];
+    context.save();
+    context.translate(x, y);
+    context.rotate(player.tilt);
+    context.scale(1.38, 1.38);
+    context.globalAlpha = .18;
+    context.fillStyle = '#284f75';
+    context.beginPath();
+    context.ellipse(-8, 24, 25, 7, 0, 0, Math.PI * 2);
+    context.fill();
+    context.globalAlpha = 1;
+    context.strokeStyle = '#25364d';
+    context.lineWidth = 2.4;
+    context.lineCap = 'round';
+    context.fillStyle = '#2d5b7c';
+    context.beginPath();
+    context.moveTo(-14, 7); context.quadraticCurveTo(-28, 12, -34, 5);
+    context.moveTo(-14, 12); context.quadraticCurveTo(-29, 19, -35, 12);
+    context.stroke();
+    context.fillStyle = '#f4a54f';
+    context.beginPath();
+    context.arc(-22, -14, 11, 0, Math.PI * 2);
+    context.arc(18, -15, 10, 0, Math.PI * 2);
+    context.fill();
+    context.stroke();
+    context.fillStyle = colors.suit;
+    context.beginPath();
+    context.moveTo(-13, 7); context.lineTo(2, 4); context.lineTo(16, 12); context.lineTo(7, 23); context.lineTo(-14, 19); context.closePath();
+    context.fill(); context.stroke();
+    context.fillStyle = '#fff7df';
+    context.beginPath(); context.moveTo(-7, 6); context.lineTo(2, 5); context.lineTo(9, 8); context.lineTo(1, 15); context.closePath(); context.fill();
+    context.fillStyle = '#ffd8aa';
+    context.beginPath(); context.ellipse(0, -7, 20, 21, -.08, 0, Math.PI * 2); context.fill(); context.stroke();
+    context.fillStyle = '#edaa52';
+    context.beginPath();
+    context.moveTo(-19, -10); context.quadraticCurveTo(-22, -31, -4, -30);
+    context.quadraticCurveTo(18, -34, 19, -12); context.quadraticCurveTo(8, -19, 1, -26);
+    context.quadraticCurveTo(-5, -15, -19, -10); context.closePath(); context.fill(); context.stroke();
+    for (const eyeX of [-8, 7]) {
+      context.fillStyle = '#fff'; context.beginPath(); context.ellipse(eyeX, -7, 6, 8, 0, 0, Math.PI * 2); context.fill();
+      context.fillStyle = '#498c7a'; context.beginPath(); context.ellipse(eyeX + 1, -5, 3.1, 5, 0, 0, Math.PI * 2); context.fill();
+      context.fillStyle = '#26394e'; context.beginPath(); context.arc(eyeX + 1, -4, 1.6, 0, Math.PI * 2); context.fill();
+      context.fillStyle = '#fff'; context.beginPath(); context.arc(eyeX + 2, -7, 1.2, 0, Math.PI * 2); context.fill();
+    }
+    context.strokeStyle = '#a96756'; context.lineWidth = 1.3;
+    context.beginPath(); context.arc(1, 1, 3, .15, 1.9); context.stroke();
+    context.fillStyle = '#ef8c83'; context.globalAlpha = .58;
+    context.beginPath(); context.ellipse(-14, 1, 3.7, 2, 0, 0, Math.PI * 2); context.ellipse(14, 1, 3.7, 2, 0, 0, Math.PI * 2); context.fill();
+    context.globalAlpha = 1;
+    context.fillStyle = colors.badge; context.strokeStyle = '#68394d'; context.lineWidth = 1.8;
+    context.beginPath(); context.moveTo(-4, -27); context.lineTo(-17, -34); context.lineTo(-15, -23); context.closePath(); context.fill(); context.stroke();
+    context.beginPath(); context.moveTo(-4, -27); context.lineTo(8, -36); context.lineTo(7, -23); context.closePath(); context.fill(); context.stroke();
+    context.fillStyle = '#ffcf61'; context.beginPath(); context.arc(-4, -27, 3.5, 0, Math.PI * 2); context.fill(); context.stroke();
+    context.restore();
+    if (state === 'playing' && Math.random() > .64) {
+      particles.push({ x: x - radius - 3, y: y + 3 + Math.random() * 8, life: .5, size: 2 + Math.random() * 2 });
+    }
+  }
+
+  function drawParticles(delta = 0) {
+    particles = particles.filter(particle => particle.life > 0);
+    for (const particle of particles) {
+      particle.life = Math.max(0, particle.life - delta);
+      if (particle.life === 0) continue;
+      particle.x -= delta * 48;
+      context.globalAlpha = Math.max(0, particle.life * 1.5);
+      context.fillStyle = '#fff1b6';
+      context.beginPath(); context.arc(particle.x, particle.y, particle.size * particle.life, 0, Math.PI * 2); context.fill();
+    }
+    context.globalAlpha = 1;
+  }
+
+  function draw() {
+    drawSky();
+    houses.forEach(drawHouse);
+    airObstacles.forEach(drawAirObstacle);
+    bubbles.forEach(drawBubble);
+    drawShield();
+    drawParticles();
+    drawHero();
+  }
+
+  function startGame() {
+    score = 0;
+    elapsed = 0;
+    spawnTimer = .5;
+    airSpawnTimer = 1.1;
+    bubbleTimer = 15 + Math.random() * 12;
+    airObstacles = [];
+    bubbles = [];
+    shields = 0;
+    nextAirType = 'bird';
+    buildingSequence = 0;
+    airPatternIndex = 0;
+    houses = [];
+    let buildingX = -12;
+    while (buildingX < width + 230) {
+      const buildingType = buildingSequence % 8;
+      const houseHeight = buildingHeight(buildingType);
+      const houseWidth = 205 + Math.random() * 24;
+      houses.push({ x: buildingX, y: height - houseHeight - 2, w: houseWidth, h: houseHeight, type: buildingType });
+      buildingSequence += 1;
+      buildingX += houseWidth - 6;
+    }
+    spawnTimer = (houses[houses.length - 1].w - 6) / 220;
+    particles = [];
+    player.x = width * .17;
+    player.y = height * .22;
+    player.targetX = player.x;
+    player.targetY = player.y;
+    const initialAirTypes = ['bird', 'balloon', 'plane', 'helicopter', 'rocket'];
+    const initialFlightBands = [.2, .78, .38, .68, .28, .84];
+    let initialAirIndex = 0;
+    for (let obstacleX = player.x + 350; obstacleX < width - 70; obstacleX += 310) {
+      const type = initialAirTypes[initialAirIndex % initialAirTypes.length];
+      const obstacleY = airLaneY(type, initialFlightBands[initialAirIndex % initialFlightBands.length]);
+      airObstacles.push({ type, x: obstacleX, y: obstacleY });
+      initialAirIndex += 1;
+    }
+    airPatternIndex = initialAirIndex;
+    nextAirType = initialAirTypes[initialAirIndex % initialAirTypes.length];
+    firstAirObstaclePending = false;
+    state = 'playing';
+    overlay.classList.add('hidden');
+    modePicker.hidden = true;
+    outfitPicker.hidden = true;
+    pauseButton.hidden = false;
+    statusLabel.textContent = worldMode === 'day' ? '白天巡逻' : '夜间巡逻';
+    scoreLabel.textContent = '000';
+    timeLabel.textContent = '00:00';
+    shieldLabel.textContent = '泡泡 0';
+    lastFrame = performance.now();
+    requestAnimationFrame(tick);
+  }
+
+  function pauseGame() {
+    if (state === 'playing') {
+      state = 'paused';
+      statusLabel.textContent = '暂停中';
+      titleLabel.textContent = '稍作休息？';
+      copyLabel.textContent = `已经巡逻 ${Math.floor(score)} 米。准备好了就继续飞行！`;
+      modePicker.hidden = true;
+      outfitPicker.hidden = true;
+      startButton.textContent = '继续巡逻　→';
+      pauseButton.setAttribute('aria-label', '继续游戏');
+      overlay.classList.remove('hidden');
+      draw();
+    } else if (state === 'paused') {
+      state = 'playing';
+      overlay.classList.add('hidden');
+      modePicker.hidden = true;
+      outfitPicker.hidden = true;
+      statusLabel.textContent = worldMode === 'day' ? '白天巡逻' : '夜间巡逻';
+      pauseButton.setAttribute('aria-label', '暂停游戏');
+      lastFrame = performance.now();
+      requestAnimationFrame(tick);
+    }
+  }
+
+  function endGame() {
+    state = 'over';
+    pointerDown = false;
+    statusLabel.textContent = '本次巡逻结束';
+    pauseButton.hidden = true;
+    best = Math.max(best, Math.floor(score));
+    localStorage.setItem(bestKey, String(best));
+    bestLabel.textContent = String(best).padStart(3, '0');
+    titleLabel.textContent = '本次巡逻结束';
+    copyLabel.textContent = `坚持了 ${formatTime(elapsed)}，飞行 ${Math.floor(score)} 米。调整轨迹，再挑战一次吧！`;
+    startButton.textContent = '再飞一次　↻';
+    modePicker.hidden = false;
+    outfitPicker.hidden = false;
+    overlay.classList.remove('hidden');
+  }
+
+  function formatTime(seconds) {
+    const total = Math.floor(seconds);
+    return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+  }
+
+  function tick(now) {
+    if (state !== 'playing') return;
+    const delta = Math.max(0, Math.min((now - lastFrame) / 1000, .035));
+    lastFrame = now;
+    elapsed += delta;
+    const accelerationTier = elapsed >= 60 ? 2 : elapsed >= 30 ? 1 : 0;
+    const speed = (220 + Math.min(elapsed * .7, 100)) * [1, 1.32, 1.68][accelerationTier];
+    const airSpeed = speed * [1.05, 1.18, 1.34][accelerationTier];
+    score += delta * speed / 18;
+    scoreLabel.textContent = String(Math.floor(score)).padStart(3, '0');
+    timeLabel.textContent = formatTime(elapsed);
+    const paceLabel = accelerationTier === 0 ? '巡逻中' : `加速 ${accelerationTier}`;
+    statusLabel.textContent = `${worldMode === 'day' ? '白天' : '夜晚'} · ${paceLabel}`;
+    clouds.forEach(cloud => {
+      cloud.x -= cloud.speed * delta;
+      if (cloud.x < -cloud.size * 2) cloud.x = width + cloud.size * 2;
+    });
+    const directionY = (keys.has('ArrowDown') || keys.has('s') ? 1 : 0) - (keys.has('ArrowUp') || keys.has('w') ? 1 : 0);
+    player.targetX = width * .17;
+    player.targetY += directionY * Math.min(780, 300 + elapsed * 2.4) * delta;
+    player.targetY = Math.max(48, Math.min(height - 48, player.targetY));
+    const previousY = player.y;
+    player.x = player.targetX;
+    player.y += (player.targetY - player.y) * Math.min(1, delta * (9 + Math.min(elapsed * .025, 5)));
+    player.tilt = Math.max(-.23, Math.min(.23, (previousY - player.y) * .006));
+    spawnTimer -= delta;
+    if (spawnTimer <= 0) {
+      const buildingType = buildingSequence % 8;
+      const houseHeight = buildingHeight(buildingType);
+      const houseWidth = 205 + Math.random() * 24;
+      const lastBuilding = houses[houses.length - 1];
+      const houseX = lastBuilding ? lastBuilding.x + lastBuilding.w - 6 : width + 35;
+      houses.push({ x: houseX, y: height - houseHeight - 2, w: houseWidth, h: houseHeight, type: buildingType });
+      buildingSequence += 1;
+      spawnTimer = (houseWidth - 6) / speed * (.96 + Math.random() * .08);
+    }
+    houses.forEach(house => { house.x -= speed * delta; });
+    houses = houses.filter(house => house.x + house.w > -20);
+
+    airSpawnTimer -= delta;
+    if (airSpawnTimer <= 0) {
+      const types = ['bird', 'balloon', 'plane', 'helicopter', 'rocket'];
+      const type = nextAirType;
+      nextAirType = types[(types.indexOf(type) + 1) % types.length];
+      const flightBands = [.2, .78, .38, .68, .28, .84, .5, .72];
+      const band = flightBands[airPatternIndex % flightBands.length];
+      airPatternIndex += 1;
+      const obstacleY = airLaneY(type, band + (Math.random() - .5) * .16);
+      const obstacleX = firstAirObstaclePending ? player.x + 760 : width + 65;
+      airObstacles.push({ type, x: obstacleX, y: obstacleY });
+      firstAirObstaclePending = false;
+      const airGap = [365, 265, 185][accelerationTier];
+      airSpawnTimer = airGap / airSpeed * (.9 + Math.random() * .2);
+    }
+    airObstacles.forEach(obstacle => {
+      obstacle.x -= airSpeed * delta;
+      if (obstacle.type === 'helicopter') obstacle.rotorAngle = (obstacle.rotorAngle || 0) + delta * 24;
+    });
+    airObstacles = airObstacles.filter(obstacle => obstacle.x > -70);
+
+    bubbleTimer -= delta;
+    if (bubbleTimer <= 0 && bubbles.length === 0) {
+      const bubbleRoofline = height - Math.min(230, height * .48) * 1.31;
+      bubbles.push({ x: width + 24, y: 65 + Math.random() * Math.max(20, bubbleRoofline - 110), radius: 24 });
+      bubbleTimer = 28 + Math.random() * 20;
+    }
+    bubbles.forEach(bubble => { bubble.x -= speed * .68 * delta; });
+    bubbles = bubbles.filter(bubble => bubble.x + bubble.radius > -10);
+    bubbles = bubbles.filter(bubble => {
+      if (Math.hypot(player.x - bubble.x, player.y - bubble.y) >= player.radius + bubble.radius) return true;
+      shields += 1;
+      shieldLabel.textContent = `泡泡 ${shields}`;
+      return false;
+    });
+
+    let hitList = null;
+    let hitIndex = -1;
+    for (const list of [houses, airObstacles]) {
+      for (let index = 0; index < list.length; index += 1) {
+        const obstacle = list[index];
+        const hit = list === houses
+          ? touchesPlayer(obstacle.x - 5, obstacle.y - (obstacle.type === 4 ? obstacle.h * .32 : 4), obstacle.w + 10, obstacle.h * (obstacle.type === 4 ? 1.32 : 1) + 10)
+          : obstacle.type === 'bird'
+            ? touchesPlayer(obstacle.x - 34, obstacle.y - 22, 68, 44)
+            : obstacle.type === 'balloon'
+              ? touchesPlayer(obstacle.x, obstacle.y, 74, 87)
+              : obstacle.type === 'plane'
+                ? touchesPlayer(obstacle.x - 59, obstacle.y - 40, 118, 80)
+                : obstacle.type === 'helicopter'
+                  ? touchesPlayer(obstacle.x - 54, obstacle.y - 34, 108, 72)
+                  : touchesPlayer(obstacle.x - 35, obstacle.y - 54, 70, 108);
+        if (hit) {
+          hitList = list;
+          hitIndex = index;
+          break;
+        }
+      }
+      if (hitList) break;
+    }
+    if (hitList) {
+      if (shields > 0) {
+        shields -= 1;
+        hitList.splice(hitIndex, 1);
+        shieldLabel.textContent = `泡泡 ${shields}`;
+      } else {
+        endGame();
+        draw();
+        return;
+      }
+    }
+    drawParticles(delta);
+    drawSky();
+    houses.forEach(drawHouse);
+    airObstacles.forEach(drawAirObstacle);
+    bubbles.forEach(drawBubble);
+    drawHero();
+    drawShield();
+    requestAnimationFrame(tick);
+  }
+
+  function touchesPlayer(x, y, w, h) {
+    const closestX = Math.max(x, Math.min(player.x, x + w));
+    const closestY = Math.max(y, Math.min(player.y, y + h));
+    return Math.hypot(player.x - closestX, player.y - closestY) < player.radius * .8;
+  }
+
+  function pointFromEvent(event) {
+    const rect = canvas.getBoundingClientRect();
+    return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+  }
+
+  canvas.addEventListener('pointerdown', event => {
+    if (state !== 'playing') return;
+    pointerDown = true;
+    pointerId = event.pointerId;
+    canvas.setPointerCapture(pointerId);
+    const point = pointFromEvent(event);
+    player.targetY = point.y;
+  });
+  canvas.addEventListener('pointermove', event => {
+    if (!pointerDown || event.pointerId !== pointerId || state !== 'playing') return;
+    const point = pointFromEvent(event);
+    player.targetY = point.y;
+  });
+  canvas.addEventListener('pointerup', event => {
+    if (event.pointerId === pointerId) pointerDown = false;
+  });
+  canvas.addEventListener('pointercancel', () => { pointerDown = false; });
+  modePicker.querySelectorAll('[data-mode]').forEach(button => {
+    button.addEventListener('click', () => {
+      worldMode = button.dataset.mode;
+      modePicker.querySelectorAll('[data-mode]').forEach(option => option.setAttribute('aria-pressed', String(option === button)));
+      draw();
+    });
+  });
+  outfitPicker.querySelectorAll('[data-outfit]').forEach(button => {
+    button.addEventListener('click', () => {
+      outfit = button.dataset.outfit;
+      outfitPicker.querySelectorAll('[data-outfit]').forEach(option => option.setAttribute('aria-pressed', String(option === button)));
+      draw();
+    });
+  });
+  startButton.addEventListener('click', () => state === 'paused' ? pauseGame() : startGame());
+  pauseButton.addEventListener('click', pauseGame);
+  window.addEventListener('keydown', event => {
+    const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(key)) event.preventDefault();
+    keys.add(key);
+    if (key === ' ' && !event.repeat && (state === 'playing' || state === 'paused')) pauseGame();
+    if (key === 'Enter' && state === 'ready') startGame();
+  });
+  window.addEventListener('keyup', event => keys.delete(event.key.length === 1 ? event.key.toLowerCase() : event.key));
+  window.addEventListener('blur', () => { keys.clear(); pointerDown = false; });
+  new ResizeObserver(resize).observe(stage);
+  resize();
+})();
+</script>
+</body>
+</html>
